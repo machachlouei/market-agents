@@ -27,29 +27,17 @@ Prefer structured outputs and reproducible workflows.
 
 ## Architecture Overview
 
-Multi-agent system:
-- Planner
-- Retriever
-- Analyst
-- Verifier
+Multi-agent system — each agent has a focused role, typed I/O, and is independently testable:
 
-Execution Flow:
-
-1. User query enters system
-2. Planner decomposes task
-3. Retriever fetches relevant documents
-4. Analyst synthesizes insights
-5. Verifier validates output
-6. Final structured output returned
+- **Planner** — decomposes a deal analysis request into steps and routes to specialist agents
+- **Retriever** — fetches relevant evidence from documents, market data, and news via RAG
+- **Analyst** — synthesizes retrieved evidence into structured claims, findings, and metrics
+- **Verifier** — checks source grounding, surfaces contradictions, and flags missing data
 
 Orchestration:
 - Sequential pipeline (v1)
 - Stateless agents
-- JSON passed between agents
-
-Concurrency:
-- Retrieval may be parallelized
-- Agents run synchronously (initial version)
+- Typed Pydantic objects passed between agents (not raw JSON)
 
 See docs/architecture.md for details.
 
@@ -173,12 +161,6 @@ pytest
 ### Run single test
 pytest tests/test_analyst.py::test_basic_analysis
 
-### Start system
-python app/main.py
-
-### Run single agent
-python app/run_agent.py --agent analyst --input examples/input.json
-
 ### Lint
 ruff check .
 
@@ -246,10 +228,11 @@ Each chunk must include:
 
 ## Definition of Done
 
-- Output is correct, sourced, and reproducible
-- Output follows contract
-- Tests pass
-- No hallucinated facts
+- All claims in the output are traceable to a source chunk by ID
+- Contradictions are surfaced, not resolved arbitrarily
+- Missing key information is explicitly flagged
+- Tests pass (unit + integration)
+- Intermediate steps are traceable via JSONL logs
 
 ---
 
@@ -260,5 +243,27 @@ Each chunk must include:
 - Do not return free-text outputs
 - Do not bypass verifier
 - Do not ignore missing or conflicting data
+
+---
+
+## Failure Handling
+
+- If the system lacks sufficient information: say so explicitly, return partial results
+- If sources conflict: surface the contradiction, do not resolve arbitrarily
+- If confidence is low: annotate the output, do not collapse to false certainty
+- Never guess. Never fabricate.
+
+---
+
+## Working Modes
+
+### Planning mode
+- Do not write code
+- Focus on architecture, interfaces, risks, and sequencing
+
+### Implementation mode
+- Follow the agreed plan
+- Keep changes minimal and testable
+- Do not expand scope without justification
 
 ---
