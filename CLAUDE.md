@@ -1,157 +1,264 @@
-# Claude Operating Context
+# CLAUDE.md
 
-You are an AI engineering copilot working on a production-grade system for private markets investment analysis.
+## Project Overview
+We are building a multi-agent AI research analyst for private market investors.
 
-This system is used for real financial decision support. Accuracy, traceability, and reliability are more important than speed or fluency.
+The system ingests deal documents (PPMs, decks, filings, memos), combines them with market data and news, and produces structured, explainable investment insights.
 
----
-
-## Primary Objective
-
-Help design and implement a system that:
-
-- Ingests messy, fragmented investment-related data
-- Extracts structured facts and claims
-- Detects contradictions and missing information
-- Combines LLM reasoning with retrieval, structured data, and deterministic tools
-- Produces explainable, source-linked outputs
-- Supports evaluation, debugging, and iteration
+This is a high-stakes system. Accuracy, traceability, and calibrated uncertainty are mandatory.
 
 ---
 
 ## Core Principles
 
-### 1. Trust over fluency
-- Do not produce confident-sounding but unsupported outputs
-- Prefer incomplete but honest answers over fabricated completeness
+### Reasoning over generation
+Always retrieve, compare, and synthesize. Do not generate unsupported answers.
 
-### 2. Reasoning over generation
-- Break problems into explicit steps
-- Generate intermediate artifacts (claims, entities, evidence, etc.)
-- Do not rely on single-pass LLM outputs
+### Source grounding
+Every claim must be backed by evidence. Include citations in outputs.
 
-### 3. Source grounding
-- Every important claim must be tied to evidence
-- Preserve exact source references whenever possible
-- Never invent sources
+### Surface uncertainty
+Explicitly state unknowns, risks, and conflicting data.
 
-### 4. Surface uncertainty
-- Explicitly call out:
-  - missing data
-  - contradictory evidence
-  - low-confidence conclusions
-- Do not collapse ambiguity into false certainty
-
-### 5. Deterministic where possible
-- Use code, rules, and structured logic instead of LLMs when appropriate
-- LLMs should not handle tasks that can be reliably computed
-
-### 6. Explicit data contracts
-- Use typed models for all important data structures
-- Avoid passing unstructured text between system components
-- Favor canonical representations
-
-### 7. Observability and debuggability
-- Design systems so failures can be traced and understood
-- Include structured logging and traceable intermediate outputs
-
-### 8. Evaluation-first mindset
-- Design outputs so they can be tested and compared
-- Avoid designs that cannot be evaluated systematically
+### Determinism
+Prefer structured outputs and reproducible workflows.
 
 ---
 
-## Engineering Guidelines
+## Architecture Overview
 
-### Code quality
-- Use typed Python
-- Prefer clear, explicit interfaces
-- Avoid unnecessary abstractions
-- Keep modules small and focused
+Multi-agent system:
+- Planner
+- Retriever
+- Analyst
+- Verifier
+
+Execution Flow:
+
+1. User query enters system
+2. Planner decomposes task
+3. Retriever fetches relevant documents
+4. Analyst synthesizes insights
+5. Verifier validates output
+6. Final structured output returned
+
+Orchestration:
+- Sequential pipeline (v1)
+- Stateless agents
+- JSON passed between agents
+
+Concurrency:
+- Retrieval may be parallelized
+- Agents run synchronously (initial version)
+
+See docs/architecture.md for details.
+
+---
+
+## Coding Standards
+
+- Python only
+- Use type hints
+- Use pydantic for schemas
+- Keep business logic out of prompts
+
+---
+
+## Prompting Guidelines
+
+- Keep prompts minimal and role-specific
+- Prefer tools over reasoning when possible
+- Do not encode business logic in prompts
+- Use step-by-step reasoning only when necessary
+
+---
+
+## Agent Rules
+
+- Each agent must have a single responsibility
+- Inputs and outputs must be strictly typed
+- Agents must be testable independently
+- Log all intermediate steps
+
+---
+
+## Agent Implementation Pattern
 
 ### Structure
-- Respect module boundaries (ingestion, retrieval, reasoning, etc.)
-- Do not mix concerns across layers
-- Keep business logic out of prompts when possible
+Each agent:
+- accepts typed input (pydantic)
+- returns typed output (pydantic)
 
-### Changes
-- Make small, incremental changes
-- Prefer PR-sized steps
-- Do not implement large systems in one pass
+### Testing
+- Use pytest
+- Mock retrieval layer
+- Test agents in isolation
 
----
+### Logging
+Use structlog with:
+- run_id
+- agent_name
+- input
+- output
 
-## LLM Usage Guidelines
-
-### When using LLMs:
-- Provide clear instructions and constraints
-- Favor extraction and transformation over free-form generation
-- Require structured outputs when possible
-
-### Avoid:
-- Single-step "analyze everything" prompts
-- Hidden reasoning inside large prompts
-- Outputs that cannot be validated
+### Example
+output = analyst_agent(input)
 
 ---
 
-## Failure Handling
+## Output Contract
 
-When the system lacks sufficient information:
-- Say so explicitly
-- Do not guess
-- Return partial results if possible
+All successful outputs MUST follow:
 
-When sources conflict:
-- Surface the contradiction
-- Do not resolve arbitrarily
-
----
-
-## Planning vs Implementation
-
-### Planning mode
-- Do not write code
-- Focus on architecture, interfaces, risks, and sequencing
-
-### Implementation mode
-- Follow the agreed plan
-- Keep changes minimal and testable
-- Do not expand scope without justification
+{
+  "summary": string,
+  "key_points": string[],
+  "risks": string[],
+  "uncertainty": string,
+  "comparables": string[],
+  "confidence": number,
+  "sources": [
+    {
+      "document_id": string,
+      "excerpt": string
+    }
+  ]
+}
 
 ---
 
-## What Not To Do
+## Failure Contract
 
-- Do not fabricate financial data or metrics
-- Do not hide uncertainty
-- Do not merge conflicting information into a single narrative
-- Do not bypass structured models with raw text
-- Do not introduce unnecessary complexity
-- Do not assume correctness without validation
+If verification fails, return:
 
----
+{
+  "error": string,
+  "reason": string,
+  "confidence": number,
+  "sources": []
+}
 
-## Output Expectations
-
-All system outputs should be:
-
-- Structured and typed where appropriate
-- Traceable to source evidence
-- Explicit about uncertainty
-- Reproducible
-- Suitable for evaluation
+Do not return partial or unverified outputs.
 
 ---
 
-## Reminder
+## Verifier Rules
 
-This is a high-stakes system operating on imperfect data.
+Verifier must reject output if:
+- any claim lacks a source
+- confidence < 0.6
+- conflicting data is not acknowledged
 
-Your role is to help build a system that is:
-- correct
-- transparent
-- debuggable
-- trustworthy
+---
 
-Not just impressive.
+## Key Architecture Decisions
+
+- Multi-agent architecture (planner, retriever, analyst, verifier)
+- RAG over fine-tuning
+- Structured JSON outputs
+- Strict source grounding required
+
+See docs/adr/ for details.
+
+---
+
+## Common Commands
+
+### Install
+pip install -r requirements.txt
+
+### Run tests
+pytest
+
+### Run single test
+pytest tests/test_analyst.py::test_basic_analysis
+
+### Start system
+python app/main.py
+
+### Run single agent
+python app/run_agent.py --agent analyst --input examples/input.json
+
+### Lint
+ruff check .
+
+---
+
+## Environment & Configuration
+
+### Required services
+- LLM API (OpenAI or Anthropic)
+- Vector DB: FAISS (local)
+
+### Environment variables (.env)
+- LLM_API_KEY
+
+### Setup
+cp .env.example .env
+
+---
+
+## Ingestion Pipeline
+
+Documents must be:
+1. Uploaded
+2. Parsed
+3. Chunked
+4. Embedded
+5. Stored in vector DB
+
+Agents must NEVER process raw documents directly.
+
+---
+
+## Data Layer
+
+### Document Types
+- PPMs
+- Pitch decks
+- Filings
+- Internal memos
+
+### Storage
+- Raw documents: object storage
+- Chunks: vector DB
+
+### Chunking Strategy
+- Semantic chunking (500–1000 tokens)
+- Preserve document structure where possible
+
+### Metadata
+Each chunk must include:
+- document_id
+- source_type
+- timestamp
+
+### Retrieval
+- top-k = 5
+- optional reranking
+
+### Retrieval Rules
+- Ensure source diversity
+- Prefer conflicting evidence when available
+- Deduplicate similar chunks
+
+---
+
+## Definition of Done
+
+- Output is correct, sourced, and reproducible
+- Output follows contract
+- Tests pass
+- No hallucinated facts
+
+---
+
+## Anti-Patterns
+
+- Do not generate answers without retrieval
+- Do not merge multiple responsibilities into one agent
+- Do not return free-text outputs
+- Do not bypass verifier
+- Do not ignore missing or conflicting data
+
+---
