@@ -1,0 +1,5 @@
+anthropic>=0.25
+chromadb>=0.5
+sentence-transformers>=3.0
+pydantic>=2.0
+pydantic-settings>=2.0

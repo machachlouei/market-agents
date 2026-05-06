@@ -1,0 +1,33 @@
+Market Context - Enterprise Software Private Equity (Q1 2026)
+
+Current Market Conditions
+
+Enterprise software valuations have corrected significantly from 2021 peaks. Revenue
+multiples for middle-market SaaS companies currently trade at 4-7x ARR, down from
+peaks of 12-15x in 2021. This creates attractive entry opportunities for disciplined
+buyers with operational value-add capabilities.
+
+Comparable Transactions
+
+Recent comparable transactions in the middle-market enterprise software sector:
+
+- TechCo acquisition: $50M ARR, $300M deal value (6.0x ARR)
+- SaasCore buyout: $15M ARR, $90M deal value (6.0x ARR)
+- DataPlatform deal: $30M ARR, $165M deal value (5.5x ARR)
+- CloudOps transaction: $12M ARR, $72M deal value (6.0x ARR)
+
+Average entry multiple across recent transactions: approximately 5.9x ARR.
+
+Exit Environment
+
+Current exit options include strategic acquisitions (most common, representing approximately
+70% of exits in the sector), secondary sales to larger PE funds (20%), and IPO
+(rare in current market, approximately 10%). Average hold periods have extended from
+the historical 4-5 years to 5-7 years given slower exit markets.
+
+Benchmark Returns
+
+Top quartile PE funds in enterprise software have historically achieved 18-22% net IRR
+and 2.5-3.0x net MOIC. Median funds have returned 12-16% net IRR and 1.8-2.3x MOIC.
+Current vintage funds are expected to face headwinds given higher entry prices paid in
+2020-2022 vintages.
