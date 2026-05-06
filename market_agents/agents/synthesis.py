@@ -155,9 +155,20 @@ class SynthesisAgent(BaseAgent):
             for g in input.gaps
         ) or "None identified."
 
+        evidence_text = "None pre-fetched."
+        if input.evidence.by_topic:
+            blocks = []
+            for topic, items in input.evidence.by_topic.items():
+                blocks.append(f"### {topic}")
+                for it in items[:3]:
+                    excerpt = it.text[:300].replace("\n", " ")
+                    blocks.append(f"- [chunk:{it.chunk_id}] (rel={it.relevance:.2f}) {excerpt}")
+            evidence_text = "\n".join(blocks)
+
         self._run_loop(
             f"Prepare an investment memo for deal: {input.deal_id}\n\n"
             f"EXTRACTED CLAIMS:\n{claims_text}\n\n"
+            f"PRE-FETCHED EVIDENCE (by topic):\n{evidence_text}\n\n"
             f"CONTRADICTIONS:\n{contradictions_text}\n\n"
             f"INFORMATION GAPS:\n{gaps_text}"
         )

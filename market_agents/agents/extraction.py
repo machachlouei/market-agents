@@ -3,7 +3,7 @@ import uuid
 from ..agents.base import BaseAgent, ToolDefinition
 from ..config import Config
 from ..models.claims import ClaimCategory, ExtractedClaim
-from ..models.messages import ExtractionOutput, IngestionOutput
+from ..models.messages import ExtractionOutput, IndexingOutput
 from ..pipeline.trace import Tracer
 
 SYSTEM_PROMPT = """\
@@ -83,7 +83,7 @@ class ExtractionAgent(BaseAgent):
         self._claims.append(claim)
         return {"claim_id": claim.id}
 
-    def run(self, input: IngestionOutput) -> ExtractionOutput:
+    def run(self, input: IndexingOutput) -> ExtractionOutput:
         self._claims = []
         for doc in input.documents:
             for chunk in doc.chunks:
